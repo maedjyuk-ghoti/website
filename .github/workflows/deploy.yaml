@@ -10,9 +10,6 @@ permissions:
   contents: read
   id-token: write
 
-concurrency:
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
