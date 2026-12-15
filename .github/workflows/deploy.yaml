@@ -1,19 +1,16 @@
-name: Build and Deploy to GitHub Pages
+name: Build and Deploy to DreamHost
 
 on:
   push:
     branches:
       - main
-      - celtic-causeway-website-6493532755705063231
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
   id-token: write
 
 concurrency:
-  group: pages
   cancel-in-progress: false
 
 jobs:
@@ -41,12 +38,22 @@ jobs:
           path: ./dist
 
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Optional: Add build steps here if using React, 11ty, Vite, etc.
+      # - name: Build site
+      #   run: npm install && npm run build
+
+      - name: Deploy via rsync over SSH
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          switches: -avzr --delete --exclude='.git*' --exclude='.github'
+          path: ./ # Change to ./dist or ./public if deploying a build folder
+          remote_path: ${{ secrets.TARGET_DIR }}
+          remote_host: ${{ secrets.SSH_HOST }}
+          remote_user: ${{ secrets.SSH_USER }}
+          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
