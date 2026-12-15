@@ -15,6 +15,8 @@ export default function Contact() {
   // Newsletter form state
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const [newsletterError, setNewsletterError] = useState('');
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
@@ -30,7 +32,38 @@ export default function Contact() {
 
   const handleNewsletterSubmit = (e) => {
     e.preventDefault();
+
     if (!newsletterEmail) return;
+
+    setNewsletterSubmitting(true);
+    setNewsletterError('');
+
+    const form = document.createElement('form');
+
+    form.method = 'POST';
+    form.action =
+      'https://celticcauseway.us18.list-manage.com/subscribe/post?u=f3279166242da9773b67109b4&id=bcce29e1f6&f_id=008eb6e6f0';
+
+    form.target = '_blank';
+
+    const fields = {
+      EMAIL: newsletterEmail,
+      b_f3279166242da9773b67109b4_bcce29e1f6: '',
+    };
+
+    Object.entries(fields).forEach(([name, value]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+
+    setNewsletterSubmitting(false);
     setNewsletterSubmitted(true);
     setNewsletterEmail('');
   };
@@ -113,7 +146,7 @@ export default function Contact() {
                 Join Our Newsletter
               </h3>
               <p className="text-sm text-celtic-sand/80 font-sans mb-6 leading-relaxed">
-                Subscribe to get early notifications on gig announcements, new video releases, and album updates.
+                Stay connected with Celtic Causeway! Get occasional updates on upcoming events, performances, music releases, and news from the band.
               </p>
 
               {newsletterSubmitted ? (
@@ -135,10 +168,15 @@ export default function Contact() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-3 bg-celtic-gold hover:bg-celtic-goldHover text-celtic-dark font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md"
+                    disabled={newsletterSubmitting}
+                    className="w-full py-3 bg-celtic-gold hover:bg-celtic-goldHover text-celtic-dark font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md disabled:opacity-50"
                   >
-                    Subscribe Now
+                    {newsletterSubmitting ? 'Submitting...' : 'Subscribe Now'}
                   </button>
+                  <p className="text-xs text-celtic-sand/60 mt-2">
+                    By subscribing, you agree to receive occasional updates
+                    from Celtic Causeway. You can unsubscribe at any time.
+                  </p>
                 </form>
               )}
             </div>
